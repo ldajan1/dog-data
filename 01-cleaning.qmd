@@ -1,0 +1,216 @@
+---
+title: "Cleaning"
+format: html
+---
+
+## Goals of this notebook
+
+1. Clean data set 1
+2. Clean data set 2
+3. Merge data sets
+4. Export
+
+## Setup
+
+Loading the libraries.
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+library(readxl)
+```
+
+## 1. Data set 1
+
+Cleaning the 2021 to 2024 court data, preparing to merge.
+
+### 1.1 Importing data
+
+Importing the 2021 to 2024 court data.
+
+```{r}
+court_1_raw <- read_excel("data-raw/court_1.xlsx", sheet = "ALL")
+```
+
+### 1.2 Evaluating data cleanliness
+
+```{r}
+court_1_raw |> glimpse()
+```
+
+#### 1.2.1 Cleaning names
+
+```{r}
+court_1_clean_names <- court_1_raw |> 
+  clean_names()
+
+court_1_clean_names |> glimpse()
+```
+
+## 2. Data set 2
+
+Cleaning the 2024 to 2025 court data, preparing to merge.
+
+### 2.2 Importing
+
+Importing each sheet separately so I can combine them into one larger table. Also adding case_type columns to match the previous table and distinguish between these two sheets.
+
+#### 2.2.1 Criminal cases sheet
+
+Importing:
+
+```{r}
+ntrf_raw <- read_excel("data-raw/court_2.xlsx", sheet = "NTRF")
+```
+
+Adding a case type column and cleaning names.
+
+```{r}
+ntrf_clean_names <- ntrf_raw |> 
+  clean_names() |> 
+  rename(violation_number = violation_no) |> 
+  mutate(case_type = "NTRF")
+
+ntrf_clean_names |> glimpse()
+```
+
+#### 2.2.1 Civil cases sheet
+
+Importing:
+
+```{r}
+cvl_raw <- read_excel("data-raw/court_2.xlsx", sheet = "CVL")
+```
+
+Adding a case type column and cleaning names.
+
+```{r}
+cvl_clean_names <- cvl_raw |> 
+  clean_names() |> 
+  mutate(case_type = "CVL")
+
+cvl_clean_names |> glimpse()
+```
+
+### 2.3 Merging sheets
+
+Merging the civil and criminal sheets.
+
+```{r}
+court_2_clean_names <- bind_rows(ntrf_clean_names, cvl_clean_names)
+
+court_2_clean_names |> count(case_type) #checking the math
+```
+
+## 3. Merging the data sets
+
+Check: since set 1 ends the same day set 2 starts, are there doubles?
+
+### 3.1 Evaluating merge readiness
+
+Ensuring both data sets' column names match.
+
+```{r}
+court_1_clean_names |> glimpse()
+court_2_clean_names |> glimpse()
+```
+
+### 3.2 Preparing to merge
+
+Renaming and selecting columns for court_1 data to ensure both data sets match before merging.
+
+```{r}
+court_1_tidy <- court_1_clean_names |> 
+  mutate(data_origin = "court_1") |>  # this is so i can later determine which data set (date range) these violations are from
+  select(citation_number = citation_no,
+         citation_last_name,
+         citation_first_name,
+         citation_middle_initial,
+         violation_number = viol_no,
+         offense_description = offense_desc,
+         status_description = status_desc,
+         violation_paid = viol_paid,
+         violation_fine = viol_fine,
+         violation_fees = viol_fees,
+         amount_due = amt_due,
+         active_warrant,
+         case_type,
+         data_origin
+         )
+
+court_1_tidy |> glimpse()
+```
+
+Renaming, adding and selecting columns for court_2 data to ensure both data sets match before merging.
+
+```{r}
+court_2_tidy <- court_2_clean_names |> 
+  mutate(amount_due = (violation_fine + violation_fees) - violation_paid,
+         data_origin = "court_2") |> # this is so i can later determine which data set (date range) these violations are from
+  select(citation_number,
+         citation_last_name,
+         citation_first_name,
+         citation_middle_initial,
+         violation_number,
+         offense_description,
+         status_description,
+         violation_paid,
+         violation_fine,
+         violation_fees,
+         amount_due,
+         active_warrant,
+         case_type,
+         data_origin)
+
+court_2_tidy |> glimpse()
+```
+
+### 3.3 Merging data sets
+
+```{r}
+court_merged <- bind_rows(court_1_tidy, court_2_tidy)
+
+court_merged |> glimpse()
+```
+
+#### Checking the math
+```{r}
+court_clean |> count(case_type) # checking the math, but not so sure here what PRK is
+```
+
+## 4. Cleaning columns
+
+### 4.1 Evaluating offense description
+
+```{r}
+court_merged |> 
+  count(data_origin, offense_description) |> 
+  arrange(desc(n)) |> 
+  select(offense_description, n, data_origin)
+```
+
+### 4.2 (TBD) Renaming offense descriptions to match
+
+```{r}
+# offense_rename <- court_merged |> 
+#   mutate(offense_description = case_when(
+#     str_detect(offense_description, "VACCINATE|RABIES") ~ "FAILURE TO VACCINATE ANIMAL"
+#     TRUE ~ offense_description
+#   ))
+```
+
+
+## 5. Exporting
+
+Exporting clean data files to data processed as .rds files.
+
+```{r}
+# court_clean |>
+#    write_rds("data-processed/01-court-clean.rds")
+```
+
+

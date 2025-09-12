@@ -1,0 +1,85 @@
+---
+title: "Analysis"
+format: html
+---
+
+## Goals for this notebook
+
+1. What is the percentage of paid v. unpaid fines?
+- What is the average fine per offense description?
+
+## Setup
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+```
+
+## Importing data
+
+```{r}
+dogs <- read_rds("data-processed/01-court-clean.rds")
+
+dogs |> glimpse()
+```
+
+## 1. Paid v. unpaid fines
+
+Finding percentage of paid v. unpaid fines
+```{r}
+dogs_fines <- dogs |> 
+  summarise(
+    paid = sum(amount_due == 0, na.rm = TRUE),
+    unpaid = sum(amount_due > 0, na.rm = TRUE),
+    open_unpaid = sum(amount_due > 0 & active_warrant == "Y", na.rm = TRUE)
+  ) |> 
+  mutate(
+    total = paid + unpaid,
+    pct_paid = round((paid / total) * 100, 1),
+    pct_unpaid = round((unpaid / total) * 100, 1),
+    pct_open_unpaid = round((open_unpaid / unpaid) * 100, 1)
+  )
+
+dogs_fines
+```
+
+### 1.1 Data takeaway
+32.4% of roughly 25,000 cases paid all their fines, while 67.6% still have unpaid fines. Of that 63.6% of unpaid fines, only 13.8% of those cases remain open.
+
+Question: Why are those 13.8% the ones that remain open?
+
+## 2. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
