@@ -48,11 +48,9 @@ dogs_fines
 ```
 
 ### 1.1 Data takeaway
-32.4% of roughly 25,000 cases paid all their fines, while 67.6% still have unpaid fines. Of that 63.6% of unpaid fines, only 13.8% of those cases remain open.
+32.4% of roughly 25,000 cases paid all their fines, while 67.6% still have unpaid fines. Of that 67.6%, only 13.8% of those cases remain open.
 
 Question: Why are those 13.8% the ones that remain open?
-
-## 2. 
 
 
 

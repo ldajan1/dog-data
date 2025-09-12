@@ -199,10 +199,9 @@ court_merged |>
 # offense_rename <- court_merged |> 
 #   mutate(offense_description = case_when(
 #     str_detect(offense_description, "VACCINATE|RABIES") ~ "FAILURE TO VACCINATE ANIMAL"
-#     TRUE ~ offense_description
-#   ))
+#     TRUE ~ offense_description)
+#    )
 ```
-
 
 ## 5. Exporting
 
@@ -212,5 +211,3 @@ Exporting clean data files to data processed as .rds files.
 # court_clean |>
 #    write_rds("data-processed/01-court-clean.rds")
 ```
-
-
